@@ -89,4 +89,4 @@ describe("nombre de la agrupacion de test", () => {
 });
 ````
 
-Para correrlo solo debes ejecutar el comando npm run test y te motrara cuantos pasaron y otras cosas
+Para correrlo solo debes ejecutar el comando npm run test y te mostrara cuantos pasaron y otras cosas
