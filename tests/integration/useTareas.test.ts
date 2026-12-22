@@ -90,7 +90,7 @@ describe("Integración de useTareas", () => {
 
         // Act
         act(() => {
-            result.current.alternar(2);
+            result.current.alternar(2);//lo que hace es marcarla como completada solo espera el id
         });
 
         // Assert
