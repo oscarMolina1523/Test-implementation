@@ -180,7 +180,7 @@ describe("eliminarTarea", () => {
 });
 
 //para correrlo solo debemos ejecutar el comando
-//npm run test
+//npm run test o npm run test:unit para correr solo las pruebas unitarias
 
 //en caso de querer ver en el navegador las pruebas deberas ejecutar el comando
 //npm run test:ui
