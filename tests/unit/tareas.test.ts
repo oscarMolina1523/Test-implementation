@@ -1,7 +1,8 @@
 //importamos las funciones necesarias para realizar las pruebas
 import { describe, it, expect } from "vitest";
 
-import { validarTitulo } from "../../src/utils/tareas";
+import { crearTarea, eliminarTarea, validarTitulo } from "../../src/utils/tareas";
+import { Tarea } from "../../src/types/tarea";
 
 // `describe` sirve para agrupar pruebas relacionadas con la función validarTitulo
 //comunmente se le llama TEST SUITE o conjunto de pruebas
@@ -103,5 +104,84 @@ describe("validarTitulo", () => {
 
 });
 
+//en esta nuevo test vamos a testear una funcion que devuelve y recibe objetos
+describe("crearTarea", () => {
+
+  it("debe crear una tarea con los datos correctos", () => {
+    // Arrange
+    const id = 4;
+    const titulo = "Aprender testing";
+    const prioridad = "High";
+
+    // Act
+    const resultado = crearTarea(id, titulo, prioridad);
+
+    // Assert
+    //en este caso usamos toEqual porque estamos comparando objetos completos, pero que viven en espacios de 
+    //memoria diferentes , por eso no puede ser toBe sino toEqual, que compara el contenido de los objetos y no su referencia en memoria
+    expect(resultado).toEqual({
+      id: 4,
+      titulo: "Aprender testing",
+      prioridad: "High",
+      completada: false,
+    });
+  });
+
+  it("debe eliminar los espacios exteriores del título", () => {
+    const resultado = crearTarea(
+      5,
+      "  Aprender testing  ",
+      "Medium"
+    );
+
+    expect(resultado.titulo).toBe("Aprender testing");//podemos probar propiedades individuales de un objeto
+  });
+
+  it("debe crear las tareas como pendientes", () => {
+    const resultado = crearTarea(
+      6,
+      "Nueva tarea",
+      "Low"
+    );
+
+    expect(resultado.completada).toBe(false);//podemos probar propiedades individuales de un objeto
+  });
+
+});
+
+describe("eliminarTarea", () => {
+
+  it("debe eliminar la tarea con el ID indicado", () => {
+    // Arrange
+    const tareas: Tarea[] = [
+      {
+        id: 1,
+        titulo: "Primera tarea",
+        completada: false,
+        prioridad: "High",
+      },
+      {
+        id: 2,
+        titulo: "Segunda tarea",
+        completada: true,
+        prioridad: "Low",
+      },
+    ];
+
+    // Act
+    const resultado = eliminarTarea(tareas, 1); //la funcion recibe un arreglo de tareas y el id del item a eliminar
+
+    // Assert
+    expect(resultado).toHaveLength(1);//verificamos que el arreglo resultante tenga una longitud de 1 ya que eliminamos una tarea
+
+    expect(resultado[0].id).toBe(2);//el id de la primera tarea del arreglo debe ser 2 ya que eliminamos la tarea con id 1
+  });
+
+});
+
 //para correrlo solo debemos ejecutar el comando
 //npm run test
+
+//en caso de querer ver en el navegador las pruebas deberas ejecutar el comando
+//npm run test:ui
+//el cual te pedira que pegues en la web el link que te da en la consola que ya va con el token, y ahi podras ver las pruebas en el navegador

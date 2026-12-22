@@ -89,4 +89,15 @@ describe("nombre de la agrupacion de test", () => {
 });
 ````
 
-Para correrlo solo debes ejecutar el comando npm run test y te mostrara cuantos pasaron y otras cosas
+Para correrlo solo debes ejecutar el comando `npm run test` y te mostrara cuantos pasaron y otras cosas
+
+en caso de querer ver en el navegador las pruebas deberas ejecutar el comando
+`npm run test:ui`
+el cual te pedira que pegues en la web el link que te da en la consola que ya va con el token, y ahi podras ver las pruebas en el navegador
+
+para ver cuanto de nuestro codigo esta cubierto por pruebas ejecutamos el comando
+`npm run test:coverage`
+el cual generara una carpeta llamada coverage en nuestra carpeta raiz del proyecto y un archivo
+`index.html` en la ruta `coverage/index.html` el cual abriremos en el navegador y podremos ver
+cuanto de nuestro codigo esta cubierto, en le gitignore agrega `coverage/` ya que no necesitas subir 
+esos datos al repositorio
