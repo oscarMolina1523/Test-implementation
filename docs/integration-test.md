@@ -178,3 +178,10 @@ podemos hacer uso de varias acciones para buscar por tipos, como en la tabla
 | `getByText()` | Buscar elementos mediante su texto. |
 | `getByPlaceholderText()` | Buscar por placeholder. |
 | `getByTestId()` | Buscar mediante un atributo data-testid. |
+
+| Método | Si encuentra el elemento | Si no lo encuentra |
+| :--- | :--- | :--- |
+| `getBy` | Devuelve el elemento inmediatamente. | Lanza un error. |
+| `queryBy` | Devuelve el elemento inmediatamente. | Devuelve `null`. |
+| `findBy` | Devuelve una promesa con el elemento cuando aparece. | Reintenta hasta que vence el tiempo de espera y falla. |
+

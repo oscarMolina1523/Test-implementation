@@ -81,4 +81,188 @@ describe("Integración de Task Manager", () => {
       })
     ).toHaveAttribute("aria-valuenow", "25");
   });
+
+  it("debe mostrar un error al intentar agregar un título vacío", async () => {
+    // Arrange
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    const boton = screen.getByRole("button", {
+      name: /agregar tarea/i,
+    });
+
+    // Act
+    await user.click(boton);
+
+    // Assert
+    expect(
+      screen.getByRole("alert")
+    ).toHaveTextContent(
+      "El nombre de la tarea es obligatorio."
+    );
+
+    const lista = screen.getByRole("region", {
+      name: "Lista de tareas",
+    });
+
+    expect(
+      within(lista).getAllByRole("listitem")
+    ).toHaveLength(3);
+  });
+
+  it("debe completar una tarea y actualizar el progreso", async () => {
+    // Arrange
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    const checkbox = screen.getByRole("checkbox", {
+      name: "Configurar filtros",
+    });
+
+    expect(checkbox).not.toBeChecked();
+
+    // Act
+    await user.click(checkbox);
+
+    // Assert
+    expect(checkbox).toBeChecked();
+
+    expect(
+      screen.getByRole("progressbar", {
+        name: "Progreso de tareas",
+      })
+    ).toHaveAttribute("aria-valuenow", "67");
+  });
+
+  it("debe eliminar una tarea desde la interfaz", async () => {
+    // Arrange
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    const boton = screen.getByRole("button", {
+      name: "Eliminar Configurar filtros",
+    });
+
+    // Act
+    await user.click(boton);
+
+    // Assert
+    expect(
+      screen.queryByText("Configurar filtros")
+    ).not.toBeInTheDocument();
+
+    const lista = screen.getByRole("region", {
+      name: "Lista de tareas",
+    });
+
+    expect(
+      within(lista).getAllByRole("listitem")
+    ).toHaveLength(2);
+
+    expect(
+      screen.getByRole("progressbar", {
+        name: "Progreso de tareas",
+      })
+    ).toHaveAttribute("aria-valuenow", "50");
+  });
+
+  it("debe editar el título y la prioridad de una tarea", async () => {
+    // Arrange
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    const botonEditar = screen.getByRole("button", {
+      name: "Editar Configurar filtros",
+    });
+
+    // Act
+    await user.click(botonEditar);
+
+    const input = screen.getByLabelText("Nombre", {
+      exact: true,
+    });
+
+    await user.clear(input);
+
+    await user.type(input, "Configurar pruebas");
+
+    const item = screen.getByRole("button", {
+      name: "Guardar",
+    }).closest("li");//lo usamos para limitar la busqueda a la tarea que estamos editando
+
+    if (!item) {
+      throw new Error("No se encontró la tarea en edición");
+    }
+
+    const prioridad = within(item).getByLabelText(
+      "Prioridad"
+    );
+
+    await user.selectOptions(prioridad, "High");
+
+    await user.click(
+      within(item).getByRole("button", {
+        name: "Guardar",
+      })
+    );
+
+    // Assert
+    expect(
+      screen.getByText("Configurar pruebas")
+    ).toBeInTheDocument();
+
+    expect(
+      screen.queryByText("Configurar filtros")
+    ).not.toBeInTheDocument();
+
+    expect(
+      within(item).getByText("High")
+    ).toBeInTheDocument();
+
+    expect(
+      screen.queryByRole("button", {
+        name: "Guardar",
+      })
+    ).not.toBeInTheDocument();
+  });
+
+  it("debe filtrar las tareas mediante el buscador", async () => {
+    // Arrange
+    const user = userEvent.setup();
+
+    render(<App />);
+
+    //el role searchbox esta disponible porque el input tiene el type: search
+    const buscador = screen.getByRole("searchbox", {
+      name: "Buscar",
+    });
+
+    // Act
+    await user.type(buscador, "filtros");
+
+    // Assert
+    expect(
+      screen.getByText("Configurar filtros")
+    ).toBeInTheDocument();
+
+    expect(
+      screen.queryByText("Definir estructura de componentes")
+    ).not.toBeInTheDocument();
+
+    expect(
+      screen.queryByText("Revisar estilos de la interfaz")
+    ).not.toBeInTheDocument();
+
+    const lista = screen.getByRole("region", {
+      name: "Lista de tareas",
+    });
+
+    expect(
+      within(lista).getAllByRole("listitem")
+    ).toHaveLength(1);
+  });
 });
