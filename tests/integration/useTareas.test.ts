@@ -108,6 +108,70 @@ describe("Integración de useTareas", () => {
             result.current.estadisticas.porcentajeCompletado
         ).toBe(67);
     });
+
+    it("debe actualizar las tareas al cambiar la búsqueda", () => {
+        // Arrange
+        const { result } = renderHook(() => useTareas());
+
+        // Act
+        act(() => {
+            result.current.setBusqueda("FILTROS");
+        });
+
+        // Assert
+        expect(result.current.tareasFiltradas).toHaveLength(1);
+
+        expect(
+            result.current.tareasFiltradas[0].titulo
+        ).toBe("Configurar filtros");
+
+        expect(result.current.tareas).toHaveLength(3);
+    });
+
+    it("debe combinar los filtros de estado y prioridad", () => {
+        // Arrange
+        const { result } = renderHook(() => useTareas());
+
+        // Act
+        act(() => {
+            result.current.setFiltroEstado("pending");
+            result.current.setFiltroPrioridad("Medium");
+        });
+
+        // Assert
+        expect(result.current.tareasFiltradas).toHaveLength(1);
+
+        expect(result.current.tareasFiltradas[0].id).toBe(2);
+
+        expect(result.current.estadisticas.total).toBe(3);
+    });
+
+    it("debe restaurar los filtros y mostrar todas las tareas", () => {
+        // Arrange
+        const { result } = renderHook(() => useTareas());
+
+        act(() => {
+            result.current.setBusqueda("filtros");
+            result.current.setFiltroEstado("pending");
+            result.current.setFiltroPrioridad("Medium");
+        });
+
+        expect(result.current.tareasFiltradas).toHaveLength(1);
+
+        // Act
+        act(() => {
+            result.current.limpiarFiltros();
+        });
+
+        // Assert
+        expect(result.current.busqueda).toBe("");
+
+        expect(result.current.filtroEstado).toBe("all");
+
+        expect(result.current.filtroPrioridad).toBe("all");
+
+        expect(result.current.tareasFiltradas).toHaveLength(3);
+    });
 });
 
 //para correrlo solo debemos ejecutar el comando

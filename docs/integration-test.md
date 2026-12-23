@@ -131,3 +131,50 @@ describe("Integración de useTareas", () => {
 
 });
 ```
+
+Ahora crear el archivo `App.test.tsx` en `tests/integration` y poner este codigo
+
+```javascript
+// @vitest-environment jsdom
+
+import "@testing-library/jest-dom/vitest";
+import { describe, it, expect } from "vitest";
+
+import {
+  render,
+  screen,
+} from "@testing-library/react";
+
+import App from "../../src/App";
+
+describe("Integración de Task Manager", () => {
+
+  it("debe mostrar las tareas iniciales", () => {
+    // Arrange y Act
+    render(<App />);
+
+    // Assert
+    expect(
+      screen.getByText("Definir estructura de componentes")
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByText("Configurar filtros")
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByText("Revisar estilos de la interfaz")
+    ).toBeInTheDocument();
+  });
+
+});
+```
+podemos hacer uso de varias acciones para buscar por tipos, como en la tabla
+
+| Query | Finalidad |
+| :--- | :--- |
+| `getByRole()` | Buscar por rol accesible, como botón o checkbox. |
+| `getByLabelText()` | Buscar inputs mediante su etiqueta. |
+| `getByText()` | Buscar elementos mediante su texto. |
+| `getByPlaceholderText()` | Buscar por placeholder. |
+| `getByTestId()` | Buscar mediante un atributo data-testid. |
