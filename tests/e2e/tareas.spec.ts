@@ -99,9 +99,140 @@ test.describe("Task Manager - E2E", () => {
 
         await expect(
             lista.getByRole("listitem")
-        ).toHaveCount(3);
+        ).toHaveCount(3); //se encarga que locator encuentre 3 elementos, similar al tohavelength de vitest
     });
 
+    test("debe completar una tarea y actualizar el progreso", async ({ page }) => {
+        // Arrange
+        const checkbox = page.getByRole("checkbox", {
+            name: "Configurar filtros",
+        });
+
+        const progreso = page.getByRole("progressbar", {
+            name: "Progreso de tareas",
+        });
+
+        await expect(checkbox).not.toBeChecked();
+
+        await expect(progreso).toHaveAttribute(
+            "aria-valuenow",
+            "33"
+        );
+
+        // Act
+        await checkbox.check();
+
+        // Assert
+        await expect(checkbox).toBeChecked();
+
+        await expect(progreso).toHaveAttribute(
+            "aria-valuenow",
+            "67"
+        );
+    });
+
+    test("debe eliminar una tarea desde la interfaz", async ({ page }) => {
+        // Arrange
+        const botonEliminar = page.getByRole("button", {
+            name: "Eliminar Configurar filtros",
+        });
+
+        const lista = page.getByRole("region", {
+            name: "Lista de tareas",
+        });
+
+        // Act
+        await botonEliminar.click();
+
+        // Assert
+        await expect(
+            lista.getByText("Configurar filtros")
+        ).toHaveCount(0);
+
+        await expect(
+            lista.getByRole("listitem")
+        ).toHaveCount(2);
+
+        await expect(
+            page.getByRole("progressbar", {
+                name: "Progreso de tareas",
+            })
+        ).toHaveAttribute("aria-valuenow", "50");
+    });
+
+    test("debe editar el título y la prioridad", async ({ page }) => {
+        // Arrange
+        await page.getByRole("button", {
+            name: "Editar Configurar filtros",
+        }).click();
+
+        const tareaEnEdicion = page.getByRole("listitem").filter({
+            has: page.getByRole("button", {
+                name: "Guardar",
+                exact: true,
+            }),
+        });
+
+        // Act
+        await tareaEnEdicion.getByLabel("Nombre", {
+            exact: true,
+        }).fill("Configurar pruebas E2E");
+
+        await tareaEnEdicion
+            .getByLabel("Prioridad")
+            .selectOption("High");
+
+        await tareaEnEdicion.getByRole("button", {
+            name: "Guardar",
+            exact: true,
+        }).click();
+
+        // Assert
+        const tareaEditada = page.getByRole("listitem").filter({
+            hasText: "Configurar pruebas E2E",
+        });
+
+        await expect(tareaEditada).toBeVisible();
+
+        await expect(
+            tareaEditada.getByText("High", { exact: true })
+        ).toBeVisible();
+
+        await expect(
+            page.getByText("Configurar filtros", { exact: true })
+        ).toHaveCount(0);
+    });
+
+    test("debe filtrar las tareas mediante el buscador", async ({ page }) => {
+        // Arrange
+        const buscador = page.getByRole("searchbox", {
+            name: "Buscar",
+        });
+
+        const lista = page.getByRole("region", {
+            name: "Lista de tareas",
+        });
+
+        // Act
+        await buscador.fill("FILTROS");
+
+        // Assert
+        await expect(
+            lista.getByText("Configurar filtros")
+        ).toBeVisible();
+
+        await expect(
+            lista.getByText("Definir estructura de componentes")
+        ).toHaveCount(0);
+
+        await expect(
+            lista.getByText("Revisar estilos de la interfaz")
+        ).toHaveCount(0);
+
+        await expect(
+            lista.getByRole("listitem")
+        ).toHaveCount(1);
+    });
 });
 
 //para ejecutar solo debemos correr el siguiente comando, no abre una pestaña --> npm run test:e2e
