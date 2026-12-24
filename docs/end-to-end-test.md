@@ -77,3 +77,75 @@ en caso de error de tipado ejecutar `npm i --save-dev @types/node` si el error p
     "playwright.config.ts"
   ]
 ```
+
+ahora modificaremos el archivo `package.json`, no quitaremos ninguno de los scripts existentes solo agregaremos estos nuevos
+
+```javascript
+"test:e2e": "playwright test",
+"test:e2e:headed": "playwright test --headed",
+"test:e2e:ui": "playwright test --ui",
+"test:e2e:debug": "playwright test --debug",
+"test:e2e:report": "playwright show-report"
+```
+
+| Comando | Finalidad |
+| :--- | :--- |
+| `npm run test:e2e` | Ejecutar todas las pruebas E2E. |
+| `npm run test:e2e:headed` | Ejecutarlas viendo el navegador. |
+| `npm run test:e2e:ui` | Abrir la interfaz gráfica de Playwright. |
+| `npm run test:e2e:debug` | Depurar las pruebas paso a paso. |
+| `npm run test:e2e:report` | Abrir el reporte HTML generado. |
+
+en tu archivo `.gitignore` agrega el siguiente codigo, para evitar subir los archivos que genere al repositorio
+
+```javascript
+# Playwright
+/test-results/
+/playwright-report/
+/playwright/.cache/
+/playwright/.auth/
+```
+
+dentro del archivo `tareas.spec.ts` agrega el siguiente codigo
+
+```javascript
+import { test, expect } from "@playwright/test";
+
+test("debe mostrar las tareas iniciales", async ({ page }) => {
+  // Arrange
+  await page.goto("/");
+
+  // Assert
+  await expect(
+    page.getByText("Definir estructura de componentes")
+  ).toBeVisible();
+
+  await expect(
+    page.getByText("Configurar filtros")
+  ).toBeVisible();
+
+  await expect(
+    page.getByText("Revisar estilos de la interfaz")
+  ).toBeVisible();
+});
+```
+es similar a lo que haciamos con las pruebas de integracion, las palabras con casi las mismas pero el import es de playwright
+
+| Locator | Qué busca |
+| :--- | :--- |
+| `getByRole()` | Rol accesible: botón, checkbox, input, etc. |
+| `getByText()` | Texto de un elemento. |
+| `getByLabel()` | Campo asociado a una etiqueta. |
+| `getByPlaceholder()` | Placeholder de un input. |
+| `getByTestId()` | Atributo `data-testid`. |
+| `locator()` | Selector CSS u otras estrategias. |
+
+a continucaion una comparacion
+
+| React Testing Library | Playwright |
+| :--- | :--- |
+| `screen.getByRole()` | `page.getByRole()` |
+| `screen.getByLabelText()` | `page.getByLabel()` |
+| `screen.getByText()` | `page.getByText()` |
+| `screen.getByPlaceholderText()` | `page.getByPlaceholder()` |
+| `within(formulario)` | `formulario.getByRole()` y similares |
