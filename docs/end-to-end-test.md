@@ -149,3 +149,17 @@ a continucaion una comparacion
 | `screen.getByText()` | `page.getByText()` |
 | `screen.getByPlaceholderText()` | `page.getByPlaceholder()` |
 | `within(formulario)` | `formulario.getByRole()` y similares |
+
+algunas de las acciones que podemos realizar son
+
+| Acción | Finalidad |
+| :--- | :--- |
+| `click()` | Hacer clic. |
+| `fill()` | Establecer el valor de un input. |
+| `clear()` | Limpiar un input. |
+| `check()` | Marcar un checkbox. |
+| `uncheck()` | Desmarcar un checkbox. |
+| `selectOption()` | Seleccionar una opción de un select HTML. |
+| `press()` | Presionar una tecla. |
+| `hover()` | Colocar el cursor encima. |
+| `pressSequentially()` | Escribir carácter por carácter. |
