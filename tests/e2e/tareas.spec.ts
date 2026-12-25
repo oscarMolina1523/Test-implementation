@@ -233,6 +233,121 @@ test.describe("Task Manager - E2E", () => {
             lista.getByRole("listitem")
         ).toHaveCount(1);
     });
+
+    test("debe completar el ciclo de vida de una tarea", async ({ page }) => {
+        const formulario = page.getByRole("region", {
+            name: "Crear tarea",
+        });
+
+        const lista = page.getByRole("region", {
+            name: "Lista de tareas",
+        });
+
+        const progreso = page.getByRole("progressbar", {
+            name: "Progreso de tareas",
+        });
+
+        //test.step nos permite dividir una prueba larga en pasos con nombres descriptivos, asi sabemos mas facil quien fallo
+        // 1. Crear
+        await test.step("Crear una tarea", async () => {
+            await formulario
+                .getByLabel("Nombre de la tarea")
+                .fill("Aprender E2E");
+
+            await formulario
+                .getByLabel("Prioridad")
+                .selectOption("High");
+
+            await formulario.getByRole("button", {
+                name: /agregar tarea/i,
+            }).click();
+
+            await expect(
+                lista.getByText("Aprender E2E")
+            ).toBeVisible();
+
+            await expect(
+                lista.getByRole("listitem")
+            ).toHaveCount(4);
+
+            await expect(progreso).toHaveAttribute(
+                "aria-valuenow",
+                "25"
+            );
+        });
+
+        // 2. Editar
+        await test.step("Editar la tarea", async () => {
+            await lista.getByRole("button", {
+                name: "Editar Aprender E2E",
+            }).click();
+
+            const tareaEnEdicion = lista.getByRole("listitem").filter({
+                has: page.getByRole("button", {
+                    name: "Guardar",
+                    exact: true,
+                }),
+            });
+
+            await tareaEnEdicion.getByLabel("Nombre", {
+                exact: true,
+            }).fill("Dominar Playwright");
+
+            await tareaEnEdicion
+                .getByLabel("Prioridad")
+                .selectOption("Low");
+
+            await tareaEnEdicion.getByRole("button", {
+                name: "Guardar",
+            }).click();
+
+            const tareaEditada = lista.getByRole("listitem").filter({
+                hasText: "Dominar Playwright",
+            });
+
+            await expect(tareaEditada).toBeVisible();
+
+            await expect(
+                tareaEditada.getByText("Low", { exact: true })
+            ).toBeVisible();
+        });
+
+        // 3. Completar
+        await test.step("Completar la tarea", async () => {
+            const checkbox = lista.getByRole("checkbox", {
+                name: "Dominar Playwright",
+            });
+
+            await checkbox.check();
+
+            await expect(checkbox).toBeChecked();
+
+            await expect(progreso).toHaveAttribute(
+                "aria-valuenow",
+                "50"
+            );
+        });
+
+        // 4. Eliminar
+        await test.step("Eliminar la tarea", async () => {
+            await lista.getByRole("button", {
+                name: "Eliminar Dominar Playwright",
+            }).click();
+
+            await expect(
+                lista.getByText("Dominar Playwright")
+            ).toHaveCount(0);
+
+            await expect(
+                lista.getByRole("listitem")
+            ).toHaveCount(3);
+
+            await expect(progreso).toHaveAttribute(
+                "aria-valuenow",
+                "33"
+            );
+        });
+    });
 });
 
 //para ejecutar solo debemos correr el siguiente comando, no abre una pestaña --> npm run test:e2e

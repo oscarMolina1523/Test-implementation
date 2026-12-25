@@ -163,3 +163,24 @@ algunas de las acciones que podemos realizar son
 | `press()` | Presionar una tecla. |
 | `hover()` | Colocar el cursor encima. |
 | `pressSequentially()` | Escribir carácter por carácter. |
+
+
+para correr las pruebas sin necesidad de que abra una pestaña en el navegador usa `npm run test:e2e` 
+en caso de que tengas muchas pruebas y deseas que solo se ejecute una en especifico puedes usar el comando 
+`npx playwright test -g "ciclo de vida"` esto ejecutara las pruebas que coincidan con ese texto, solo las que coinciden,
+las demas las ignora, por ejemplo el siguiente test se ejecutara ya que el test tiene el texto `ciclo de vida` dentro y coincide.
+
+```javascript
+test("debe completar el ciclo de vida de una tarea", async ({ page }) => {});
+```
+
+con el comando `npm run test:e2e:ui` podras ver las pruebas, solo deberas seleccionar una y darle click al boton de `play o ejecutar` y veras toda la ejecucion.
+
+## Comando para generar automaticamente las pruebas E2E
+
+si quieres agilizar las pruebas `e2e` puedes hacer los siguiente:
+
+primero corre tu aplicacion con `npm run dev`, el cual te mostrara `http://localhost:5173`, luego en otra terminal
+ejecutaras el siguiente comando `npx playwright codegen http://localhost:5173`, esto abrira una pestaña con la app y otra donde se escribira el
+codigo del test de manera automatica, solo tienes que usar la app como quieres la prueba y de manera automatica en la otra pestaña
+te ira escribiendo el test de acuerdo a lo que vas haciendo, luego solo debes copearlo y pegarlo en tu proyecto.
